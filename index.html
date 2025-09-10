@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LEYQUIZ — IOS</title>
+<link rel="icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Eo_circle_pink_letter-l.svg/2048px-Eo_circle_pink_letter-l.svg.png">
+<style>
+:root{
+  --bg1: #f6f8fb;
+  --bg2: #eef7ff;
+  --card: rgba(255,255,255,0.75);
+  --accent: #5b6cff;
+  --accent-2: #34c7f4;
+  --ios-text: #0b1226;
+  --muted: #6b7280;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; padding:0; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: linear-gradient(180deg,var(--bg1),var(--bg2));
+  color:var(--ios-text);
+  display:flex; align-items:flex-start; justify-content:center; padding:32px 16px;
+}
+.app{
+  width:100%; max-width:720px; margin:0 auto; 
+}
+.header{
+  display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:18px;
+}
+.titleWrap{
+  background: linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.45));
+  padding:18px; border-radius:14px; box-shadow: 0 8px 30px rgba(20,20,30,0.08);
+  backdrop-filter: blur(8px);
+}
+h1{margin:0; font-size:22px; color:var(--ios-text)}
+.subtitle{margin:4px 0 0; font-size:13px; color:var(--muted)}
+.stepper{display:flex; gap:8px; align-items:center}
+.step{padding:8px 12px; border-radius:999px; font-weight:600; font-size:13px; color:var(--muted); background:transparent}
+.step.active{background:linear-gradient(90deg,var(--accent),var(--accent-2)); color:white; box-shadow:0 6px 18px rgba(88,85,255,0.18)}
+.container{
+  background:var(--card); border-radius:18px; padding:20px; box-shadow:0 12px 40px rgba(18,24,40,0.08);
+  backdrop-filter: blur(10px);
+}
+.page{display:none}
+.page.active{display:block; animation:fadeUp .36s ease}
+@keyframes fadeUp{ from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none} }
+.logo{width:96px; height:96px; border-radius:20px; object-fit:cover; box-shadow:0 8px 24px rgba(12,16,40,0.08)}
+.center{display:flex; flex-direction:column; align-items:center; text-align:center}
+.row{display:flex; gap:10px; align-items:center}
+.controls{display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:12px}
+.btn{appearance:none; -webkit-appearance:none; border:none; cursor:pointer; padding:10px 16px; border-radius:999px; font-weight:700; letter-spacing:0.2px; box-shadow:0 8px 20px rgba(11,12,20,0.06); background:linear-gradient(90deg,var(--accent),var(--accent-2)); color:white}
+.ghost{background:transparent; color:var(--accent); border:1px solid rgba(88,85,255,0.14)}
+.small{padding:8px 12px; border-radius:12px}
+.formRow{display:flex; flex-direction:column; gap:8px; margin:8px 0}
+input[type=text], input[type=password], select{padding:12px 14px; border-radius:12px; border:1px solid rgba(11,12,20,0.06); background:white; font-size:15px}
+.btnWide{display:inline-block; min-width:140px}
+.question{font-weight:700; color:#ff6b2e; font-size:16px}
+.feedback{margin-top:10px; font-weight:700}
+.correct{color:#2e7d32}
+.wrong{color:#c62828}
+.hint{font-weight:600; color:var(--accent); margin-left:10px}
+.statusRow{display:flex; gap:12px; align-items:center; justify-content:space-between; margin-top:12px; color:var(--muted)}
+.table{width:100%; border-collapse:collapse; margin-top:12px}
+.table th, .table td{padding:8px 10px; border-bottom:1px solid rgba(11,12,20,0.05); text-align:left}
+.table th{font-weight:700; color:var(--muted)}
+.footer{margin-top:16px; display:flex; justify-content:center; color:var(--muted); font-size:13px}
+.hintBtn{background:transparent; border:1px solid rgba(11,12,20,0.06); padding:6px 8px; border-radius:8px; font-weight:700}
+@media (max-width:640px){ .header{flex-direction:column; align-items:flex-start} .titleWrap{width:100%} }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="titleWrap">
+      <h1>LEYQUIZ</h1>
+      <div class="subtitle">Sadə və gözəl söz öyrənmə tətbiqi (iOS dizaynı)</div>
+    </div>
+    <div class="stepper" id="stepper">
+      <div class="step" data-page="roleSelection">Rol</div>
+      <div class="step" data-page="setupArea">Rejim</div>
+      <div class="step" data-page="quizArea">Quiz</div>
+      <div class="step" data-page="resultArea">Nəticə</div>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- Role selection -->
+    <div id="roleSelection" class="page active">
+      <div class="center">
+        <img class="logo" src="https://i.imgur.com/TUA8O4p.png" alt="Logo">
+        <h2 style="margin:14px 0 6px">Rol seçin</h2>
+        <p class="subtitle">Tələbə, müəllim və ya admin olaraq davam edin</p>
+        <div class="controls" style="margin-top:16px">
+          <button id="studentBtn" class="btn btnWide">Tələbə</button>
+          <button id="teacherBtn" class="btn ghost btnWide">Müəllim</button>
+          <button id="adminBtn" class="btn ghost btnWide">Admin</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin login -->
+    <div id="adminLogin" class="page">
+      <h3>Admin daxilolma</h3>
+      <div class="formRow">
+        <label>Admin şifrəsi:</label>
+        <input type="password" id="adminPass" placeholder="Şifrə">
+        <div style="display:flex; gap:8px; margin-top:6px">
+          <button id="adminLoginBtn" class="btn small">Daxil ol</button>
+          <button id="adminBackBtn" class="btn small ghost">Başa qayıt</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Teacher panel -->
+    <div id="teacherPanel" class="page">
+      <h3>Müəllim Paneli — Yeni söz əlavə et</h3>
+      <div class="formRow">
+        <label>Azərbaycan dili:</label>
+        <input type="text" id="azInput" placeholder="Məsələn: Sevimli">
+      </div>
+      <div class="formRow">
+        <label>İngilis dili (sinonimlər virgül ilə):</label>
+        <div id="engInputs">
+          <input type="text" placeholder="Məsələn: Lovely">
+        </div>
+        <div style="display:flex; gap:8px; margin-top:8px">
+          <button id="addSynonymBtn" class="btn small ghost">+ Sinonim əlavə et</button>
+          <button id="saveWordBtn" class="btn small">Saxla və Tələbə moduna əlavə et</button>
+        </div>
+      </div>
+      <div style="margin-top:12px"><button id="teacherBackBtn" class="btn ghost">Başa qayıt</button></div>
+    </div>
+
+    <!-- Setup area -->
+    <div id="setupArea" class="page">
+      <h3>Quiz qur</h3>
+      <div class="formRow">
+        <label for="modeSelect">Rejim seçin:</label>
+        <select id="modeSelect">
+          <option value="az_to_en">Azərbaycan → İngilis</option>
+          <option value="en_to_az">İngilis → Azərbaycan</option>
+        </select>
+      </div>
+      <div class="formRow">
+        <label for="speedSelect">Quiz rejimi:</label>
+        <select id="speedSelect">
+          <option value="speed">Speed Mode</option>
+          <option value="slow">Slow Mode</option>
+        </select>
+      </div>
+      <div style="display:flex; gap:10px; margin-top:8px">
+        <button id="startBtn" class="btn">Başla</button>
+        <button id="setupBackBtn" class="btn ghost">Başa qayıt</button>
+      </div>
+    </div>
+
+    <!-- Quiz area -->
+    <div id="quizArea" class="page">
+      <div style="display:flex; justify-content:space-between; align-items:center">
+        <div class="question" id="question">Sual</div>
+        <div class="statusRow" style="width:auto">
+          <div id="status">Düz:0 | Səhv:0 | Vaxt:0s</div>
+        </div>
+      </div>
+      <div id="inputsContainer" style="margin-top:12px"></div>
+      <div style="display:flex; gap:10px; margin-top:12px">
+        <button id="passBtn" class="btn ghost">Pass</button>
+        <button id="nextBtn" class="btn ghost" style="display:none">Next</button>
+      </div>
+      <div class="feedback" id="feedback"></div>
+      <div style="margin-top:12px"><button id="quizBackBtn" class="btn ghost">Başa qayıt</button></div>
+    </div>
+
+    <!-- Result -->
+    <div id="resultArea" class="page">
+      <h3>Nəticə</h3>
+      <div id="score" style="font-weight:700; margin-top:6px"></div>
+      <div id="totalTime" style="color:var(--muted); margin-top:6px"></div>
+      <div style="display:flex; gap:8px; margin-top:12px">
+        <button id="restartBtn" class="btn">Yenidən başla</button>
+        <button id="resultBackBtn" class="btn ghost">Başa qayıt</button>
+      </div>
+    </div>
+
+    <!-- Admin Panel -->
+    <div id="adminPanel" class="page">
+      <h3>Admin Paneli — Bütün sözlər</h3>
+      <div style="display:flex; gap:8px; margin-top:8px">
+        <button id="adminAddWordBtn" class="btn ghost small">Yeni söz əlavə et</button>
+        <button id="adminBackBtn2" class="btn ghost small">Başa qayıt</button>
+      </div>
+      <table class="table" id="adminTable">
+        <thead><tr><th>Azərbaycan</th><th>İngilis</th><th>Əməliyyat</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div class="footer">by Layla ❤ — IOS style</div>
+  </div>
+</div>
+
+<script>
+/* ============= JS logic (retained and adapted) ============= */
+// Başlanğıc sözlər
+let words = [
+  {Eng:["Able","Capable","Skillful"], Az:["Bacarıqlı"]},
+  {Eng:["Ability","Capability"], Az:["Bacarıq"]},
+  {Eng:["Sociable"], Az:["İstiqanlı"]},
+  {Eng:["Friendly","Frank","Kind hearted","Sincere","Heartily"], Az:["Səmimi"]},
+  {Eng:["Joyful","Joyous","Cheerful","Merry","Glad","Jolly","Unlike"], Az:["Şən","Şad","Gülərüz"]},
+  {Eng:["Joy","Happiness"], Az:["Xoşbəxtlik","Sevinc"]},
+  {Eng:["Diligent","Hardworking","Industrious"], Az:["Zəhmətsevər"]},
+  {Eng:["Fair"], Az:["Ədalətli"]},
+  {Eng:["Justice"], Az:["Ədalət"]},
+  {Eng:["Accurate","Tidy","Neat"], Az:["Səliqəli"]},
+  {Eng:["Lovely","Beloved","Favorite"], Az:["Sevimli"]},
+  {Eng:["Darling"], Az:["Əzizim"]},
+  {Eng:["Honest"], Az:["Vicdanlı"]},
+  {Eng:["Honesty"], Az:["Vicdan"]},
+  {Eng:["Honour"], Az:["Şərəf"]},
+  {Eng:["Honourable"], Az:["Şərəfli"]},
+  {Eng:["Glory","Fame","Splendour"], Az:["Şan-şöhrət"]},
+  {Eng:["Glorious","Magnificent","Splendid","Wonderful","Amazing"], Az:["Dəbdəbəli","Gözəl","Qəşəng"]},
+  {Eng:["Glorify"], Az:["Tərifləmək","Məth etmək"]},
+  {Eng:["Hospitable"], Az:["Qonaqpərvər"]},
+  {Eng:["Modest"], Az:["Təvazökar"]},
+  {Eng:["Modern","Contemporary","Up-to-date","Fashionable"], Az:["Müasir"]},
+  {Eng:["To praise","To award","To reward"], Az:["Mükafatlandırmaq"]},
+  {Eng:["Qualified","Competent"], Az:["İxtisaslı"]},
+  {Eng:["Literate"], Az:["Savadlı"]},
+  {Eng:["To be delighted with","To be pleased with"], Az:["Məmnun olmaq"]},
+  {Eng:["To be satisfied with","To agree","Consent"], Az:["Razılaşmaq"]},
+  {Eng:["Attentive","Careful"], Az:["Diqqətli"]},
+  {Eng:["Careful"], Az:["Qayğıkeş"]},
+  {Eng:["To respect"], Az:["Hörmət etmək"]},
+  {Eng:["Respectable","Respectful","Reputable"], Az:["Hörmətli"]},
+  {Eng:["Appreciate"], Az:["Yüksək qiymətləndirmək"]},
+  {Eng:["Resolute","Firm","Decisive","Conclusive"], Az:["Qətiyyətli"]},
+  {Eng:["Successful","Lucky"], Az:["Uğurlu"]},
+  {Eng:["To improve","To develop"], Az:["İnkişaf etdirmək","Təkmilləşdirmək"]},
+  {Eng:["Flourish","Thrive","Prosper","Blossom","Bloom"], Az:["Çiçəklənmək"]},
+  {Eng:["Prosperity"], Az:["Çiçəklənmə"]},
+  {Eng:["Courage","Bravery"], Az:["Cəsarət"]},
+  {Eng:["Courageous","Brave","Bold"], Az:["Cəsur"]},
+  {Eng:["To encourage"], Az:["Cəsarətləndirmək"]},
+  {Eng:["To be grateful to smb for smth","To be thankful"], Az:["Minnətdar olmaq"]},
+  {Eng:["Gratitude"], Az:["Minnətdarlıq"]},
+  {Eng:["Well behaviour"], Az:["Tərbiyəli"]},
+  {Eng:["Pass"], Az:["Keçmək"]},
+  {Eng:["Support","Aid","Help","To do favour","To give a hand","To asist"], Az:["Yardım etmək"]},
+  {Eng:["Amazing","Astonishing","Surprising"], Az:["Heyrətamiz","Təəccüblü"]},
+  {Eng:["To applause","Clap"], Az:["Alqışlamaq"]},
+  {Eng:["Achieve","Succeed in","Optain"], Az:["Nail olmaq"]},
+  {Eng:["Achievement"], Az:["Nailiyyət"]},
+  {Eng:["Tasty","Delicious"], Az:["Dadlı"]},
+  {Eng:["Pleasant"], Az:["Xoş"]},
+  {Eng:["Graceful","Attractive","Wonderful"], Az:["Ecazkar","Cazibədar"]},
+  {Eng:["Polite"], Az:["Nəzakətli"]},
+  {Eng:["Patient"], Az:["Səbirli","Hövsələli"]},
+  {Eng:["Useful","Helpful"], Az:["Faydalı"]},
+  {Eng:["Release","Liberate"], Az:["Azad etmək"]},
+  {Eng:["To claim","To need","To demand","To require"], Az:["Tələb etmək"]},
+  {Eng:["To rely on"], Az:["Etibar etmək"]},
+  {Eng:["Devoted","Faithful"], Az:["Sədaqətli"]},
+  {Eng:["Reliable"], Az:["Etibarlı"]}
+];
+// localStorage yükleme
+if(localStorage.getItem('customWords')) words = words.concat(JSON.parse(localStorage.getItem('customWords')));
+if(localStorage.getItem('quizState')){
+  const state = JSON.parse(localStorage.getItem('quizState'));
+  var quiz = state.quiz || [];
+  var currentIndex = state.currentIndex || 0;
+  var score = state.score || 0;
+  var wrong = state.wrong || 0;
+  var passed = state.passed || [];
+  var timer = state.timer || 0;
+} else { var quiz = [], currentIndex = 0, score = 0, wrong = 0, passed = [], timer = 0; }
+var interval; var quizMode = 'speed';
+
+// DOM
+const pages = document.querySelectorAll('.page');
+function showPage(id){ pages.forEach(p=>p.classList.remove('active')); const el=document.getElementById(id); if(el) el.classList.add('active'); updateStepper(id); window.scrollTo({top:0,behavior:'smooth'}); }
+const stepEls = document.querySelectorAll('.step');
+function updateStepper(id){ stepEls.forEach(s=> s.classList.toggle('active', s.dataset.page===id)); }
+
+const studentBtn = document.getElementById('studentBtn');
+const teacherBtn = document.getElementById('teacherBtn');
+const adminBtn = document.getElementById('adminBtn');
+
+const adminLogin = document.getElementById('adminLogin');
+const adminPass = document.getElementById('adminPass');
+const adminLoginBtn = document.getElementById('adminLoginBtn');
+const adminBackBtn = document.getElementById('adminBackBtn');
+
+const teacherPanel = document.getElementById('teacherPanel');
+const addSynonymBtn = document.getElementById('addSynonymBtn');
+const saveWordBtn = document.getElementById('saveWordBtn');
+const engInputsDiv = document.getElementById('engInputs');
+const azInput = document.getElementById('azInput');
+const teacherBackBtn = document.getElementById('teacherBackBtn');
+
+const setupArea = document.getElementById('setupArea');
+const modeSelect = document.getElementById('modeSelect');
+const speedSelect = document.getElementById('speedSelect');
+const startBtn = document.getElementById('startBtn');
+const setupBackBtn = document.getElementById('setupBackBtn');
+
+const quizArea = document.getElementById('quizArea');
+const questionEl = document.getElementById('question');
+const inputsContainer = document.getElementById('inputsContainer');
+const feedbackEl = document.getElementById('feedback');
+const nextBtn = document.getElementById('nextBtn');
+const passBtn = document.getElementById('passBtn');
+const statusEl = document.getElementById('status');
+const quizBackBtn = document.getElementById('quizBackBtn');
+
+const resultArea = document.getElementById('resultArea');
+const scoreEl = document.getElementById('score');
+const totalTimeEl = document.getElementById('totalTime');
+const restartBtn = document.getElementById('restartBtn');
+const resultBackBtn = document.getElementById('resultBackBtn');
+
+const adminPanel = document.getElementById('adminPanel');
+const adminTable = document.getElementById('adminTable').querySelector('tbody');
+const adminAddWordBtn = document.getElementById('adminAddWordBtn');
+const adminBackBtn2 = document.getElementById('adminBackBtn2');
+
+// Role selection
+studentBtn.addEventListener('click',()=>{ showPage('setupArea'); });
+teacherBtn.addEventListener('click',()=>{ showPage('teacherPanel'); });
+adminBtn.addEventListener('click',()=>{ showPage('adminLogin'); });
+
+// Hash funksiyası
+async function sha256(message) {
+  const msgBuffer = new TextEncoder().encode(message);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+// Admin login
+adminLoginBtn.addEventListener('click', async ()=>{
+  const enteredPass = adminPass.value;
+  const hash = await sha256(enteredPass);
+  const storedHash = "619759b7b598909933a42f24a9fa6bca1f8744f3d77d9c944c2085f7b8547244"; // SHA-256 hash-i
+  if(hash === storedHash){ showPage('adminPanel'); renderAdminTable(); } else { alert('Şifrə yalnışdır!'); }
+});
+adminBackBtn.addEventListener('click',()=>{ showPage('roleSelection'); });
+
+// Teacher Panel
+addSynonymBtn.addEventListener('click',()=>{
+  const input = document.createElement('input'); input.type='text'; input.placeholder='Yeni sinonim'; engInputsDiv.appendChild(input);
+});
+
+saveWordBtn.addEventListener('click',()=>{
+  const azWord = azInput.value.trim();
+  const engWords = Array.from(engInputsDiv.querySelectorAll('input')).map(i=>i.value.trim()).filter(i=>i);
+  if(!azWord || engWords.length===0){ alert('Hər iki tərəfi doldurun!'); return; }
+  const newWord = {Az:[azWord], Eng:engWords};
+  words.push(newWord);
+  let customWords = JSON.parse(localStorage.getItem('customWords')||'[]');
+  customWords.push(newWord); localStorage.setItem('customWords',JSON.stringify(customWords));
+  alert('Söz əlavə edildi!'); azInput.value=''; engInputsDiv.innerHTML='<input type="text" placeholder="Məsələn: Lovely">';
+});
+teacherBackBtn.addEventListener('click',()=>{ showPage('roleSelection'); });
+
+// Quiz Setup
+startBtn.addEventListener('click',()=>{
+  quiz = [...words].sort(()=>Math.random()-0.5);
+  currentIndex=0; score=0; wrong=0; passed=[]; timer=0;
+  quizMode = speedSelect.value;
+  showPage('quizArea');
+  interval = setInterval(()=>{ timer++; updateStatus(); },1000);
+  showQuestion();
+});
+setupBackBtn.addEventListener('click',()=>{ showPage('roleSelection'); });
+
+// Quiz Functions
+function showQuestion(){
+  inputsContainer.innerHTML=''; feedbackEl.textContent=''; nextBtn.style.display='none';
+  if(currentIndex>=quiz.length){ showResult(); return; }
+  const current = quiz[currentIndex];
+  const correctAnswers = modeSelect.value==='az_to_en'? current.Eng : current.Az;
+  questionEl.textContent=`Sual: ${modeSelect.value==='az_to_en'? current.Az.join(', '): current.Eng.join(', ')}`;
+  correctAnswers.forEach(ans=>{
+    const wrapper = document.createElement('div'); wrapper.style.display='flex'; wrapper.style.alignItems='center'; wrapper.style.gap='8px'; wrapper.style.marginTop='10px';
+    const input = document.createElement('input'); input.type='text'; input.placeholder='Cavab'; input.classList.add('answerInput'); input.disabled=false;
+    input.dataset.ans = ans; input.dataset.hintCount=0; input.style.flex='1'; input.style.padding='10px';
+
+    const hintSpan = document.createElement('span'); hintSpan.classList.add('hint'); hintSpan.textContent='*'.repeat(ans.length);
+
+    const hintBtn = document.createElement('button'); hintBtn.textContent='Hint'; hintBtn.className='hintBtn';
+    hintBtn.addEventListener('click',()=>{
+      let count = parseInt(input.dataset.hintCount);
+      if(count<3){
+        let arr = hintSpan.textContent.split('');
+        let unrevealed = [];
+        for(let i=0;i<arr.length;i++) if(arr[i]==='*') unrevealed.push(i);
+        if(unrevealed.length>0){
+          let idx = unrevealed[Math.floor(Math.random()*unrevealed.length)];
+          arr[idx]=ans[idx]; hintSpan.textContent=arr.join(''); input.dataset.hintCount=count+1;
+        }
+      }
+    });
+
+    wrapper.appendChild(input); wrapper.appendChild(hintSpan); wrapper.appendChild(hintBtn);
+    inputsContainer.appendChild(wrapper);
+  });
+  const submitBtn = document.createElement('button'); submitBtn.textContent='Təsdiqlə'; submitBtn.className='btn'; submitBtn.style.marginTop='12px';
+  submitBtn.addEventListener('click',checkAnswer);
+  inputsContainer.appendChild(submitBtn);
+}
+
+function checkAnswer(){
+  const inputs = Array.from(document.querySelectorAll('.answerInput'));
+  const correctAnswers = inputs.map(i=>i.dataset.ans);
+  const userAnswers = inputs.map(i=>i.value.trim());
+  const isCorrect = correctAnswers.length===userAnswers.length &&
+    correctAnswers.every(ans=>userAnswers.some(u=>ans.localeCompare(u,undefined,{sensitivity:'accent'})===0));
+  if(isCorrect){ score++; feedbackEl.className='feedback correct'; feedbackEl.textContent=`✔️ Düzgün! Doğru cavablar: ${correctAnswers.join(', ')}`; }
+  else{ wrong++; feedbackEl.className='feedback wrong'; feedbackEl.textContent=`❌ Səhv! Doğru cavablar: ${correctAnswers.join(', ')}`; }
+
+  if(quizMode==='slow'){ inputs.forEach(i=>i.disabled=true); nextBtn.style.display='inline'; }
+  else setTimeout(nextQuestion,1500);
+  updateStatus();
+}
+
+nextBtn.addEventListener('click',()=>{ nextQuestion(); });
+passBtn.addEventListener('click',()=>{ passed.push(quiz[currentIndex]); currentIndex++; showQuestion(); });
+function nextQuestion(){ currentIndex++; if(currentIndex>=quiz.length && passed.length>0){ quiz=passed; passed=[]; currentIndex=0; } showQuestion(); }
+function updateStatus(){ statusEl.textContent=`Düz: ${score} | Səhv: ${wrong} | Vaxt: ${timer}s`; }
+function showResult(){ clearInterval(interval); showPage('resultArea'); scoreEl.textContent=`Düzgün cavablar: ${score} / ${quiz.length}`; totalTimeEl.textContent=`Vaxt: ${timer}s`; }
+
+// Back buttons
+quizBackBtn.addEventListener('click',()=>{ clearInterval(interval); showPage('setupArea'); });
+restartBtn.addEventListener('click',()=>{ showPage('setupArea'); });
+resultBackBtn.addEventListener('click',()=>{ showPage('roleSelection'); });
+
+// Admin Panel
+function renderAdminTable(){
+  adminTable.innerHTML='';
+  words.forEach((w,i)=>{
+    const tr = document.createElement('tr');
+    const azTd = document.createElement('td'); azTd.textContent=w.Az.join(', ');
+    const engTd = document.createElement('td'); engTd.textContent=w.Eng.join(', ');
+    const opsTd = document.createElement('td');
+    const editBtn = document.createElement('button'); editBtn.textContent='Redaktə et'; editBtn.className='btn small ghost';
+    editBtn.addEventListener('click',()=>{
+      const azInput = document.createElement('input'); azInput.value=w.Az.join(', ');
+      const engInput = document.createElement('input'); engInput.value=w.Eng.join(', ');
+      azTd.innerHTML=''; engTd.innerHTML=''; azTd.appendChild(azInput); engTd.appendChild(engInput);
+      const saveBtn = document.createElement('button'); saveBtn.textContent='Təsdiqlə'; saveBtn.className='btn small';
+      saveBtn.addEventListener('click',()=>{
+        w.Az = azInput.value.split(',').map(s=>s.trim());
+        w.Eng = engInput.value.split(',').map(s=>s.trim());
+        localStorage.setItem('customWords',JSON.stringify(words.filter(x=>true)));
+        renderAdminTable();
+      });
+      opsTd.innerHTML=''; opsTd.appendChild(saveBtn);
+    });
+    const delBtn = document.createElement('button'); delBtn.textContent='Sil'; delBtn.className='btn small ghost';
+    delBtn.addEventListener('click',()=>{ words.splice(i,1); localStorage.setItem('customWords',JSON.stringify(words.filter(x=>true))); renderAdminTable(); });
+    opsTd.appendChild(editBtn); opsTd.appendChild(delBtn);
+    tr.appendChild(azTd); tr.appendChild(engTd); tr.appendChild(opsTd); adminTable.appendChild(tr);
+  });
+}
+
+adminBackBtn2.addEventListener('click',()=>{ showPage('roleSelection'); });
+adminAddWordBtn.addEventListener('click',()=>{
+  const tr = document.createElement('tr');
+  const azTd = document.createElement('td'); const azInput = document.createElement('input'); azTd.appendChild(azInput);
+  const engTd = document.createElement('td'); const engInput = document.createElement('input'); engTd.appendChild(engInput);
+  const opsTd = document.createElement('td'); const saveBtn = document.createElement('button'); saveBtn.textContent='Təsdiqlə'; saveBtn.className='btn small';
+  saveBtn.addEventListener('click',()=>{
+    const azVal = azInput.value.trim(); const engVal = engInput.value.trim().split(',').map(s=>s.trim());
+    if(!azVal || engVal.length===0) return alert('Hər iki tərəfi doldurun!');
+    const newWord = {Az:[azVal], Eng:engVal}; words.push(newWord);
+    localStorage.setItem('customWords',JSON.stringify(words.filter(x=>true)));
+    renderAdminTable();
+  });
+  opsTd.appendChild(saveBtn); tr.appendChild(azTd); tr.appendChild(engTd); tr.appendChild(opsTd); adminTable.appendChild(tr);
+});
+
+// Initialize stepper
+updateStepper('roleSelection');
+</script>
+</body>
+</html>
