@@ -342,7 +342,10 @@ let negativeWords = [
 ];
 
 // localStorage yükleme
-if(localStorage.getItem('customWords')) words = words.concat(JSON.parse(localStorage.getItem('customWords')));
+if(localStorage.getItem('customWords')) {
+  let custom = JSON.parse(localStorage.getItem('customWords'));
+  positiveWords = positiveWords.concat(custom);
+}
 if(localStorage.getItem('quizState')){
   const state = JSON.parse(localStorage.getItem('quizState'));
   var quiz = state.quiz || [];
@@ -525,13 +528,17 @@ restartBtn.addEventListener('click',()=>{ showPage('setupArea'); });
 resultBackBtn.addEventListener('click',()=>{ showPage('roleSelection'); });
 
 // Admin Panel
+// Admin Panel
 function renderAdminTable(){
   adminTable.innerHTML='';
-  words.forEach((w,i)=>{
+  const allWords = positiveWords.concat(negativeWords); // hər ikisini birləşdir
+
+  allWords.forEach((w,i)=>{
     const tr = document.createElement('tr');
     const azTd = document.createElement('td'); azTd.textContent=w.Az.join(', ');
     const engTd = document.createElement('td'); engTd.textContent=w.Eng.join(', ');
     const opsTd = document.createElement('td');
+
     const editBtn = document.createElement('button'); editBtn.textContent='Redaktə et'; editBtn.className='btn small ghost';
     editBtn.addEventListener('click',()=>{
       const azInput = document.createElement('input'); azInput.value=w.Az.join(', ');
@@ -541,17 +548,25 @@ function renderAdminTable(){
       saveBtn.addEventListener('click',()=>{
         w.Az = azInput.value.split(',').map(s=>s.trim());
         w.Eng = engInput.value.split(',').map(s=>s.trim());
-        localStorage.setItem('customWords',JSON.stringify(words.filter(x=>true)));
+        localStorage.setItem('customWords',JSON.stringify(allWords));
         renderAdminTable();
       });
       opsTd.innerHTML=''; opsTd.appendChild(saveBtn);
     });
+
     const delBtn = document.createElement('button'); delBtn.textContent='Sil'; delBtn.className='btn small ghost';
-    delBtn.addEventListener('click',()=>{ words.splice(i,1); localStorage.setItem('customWords',JSON.stringify(words.filter(x=>true))); renderAdminTable(); });
+    delBtn.addEventListener('click',()=>{
+      allWords.splice(i,1);
+      localStorage.setItem('customWords',JSON.stringify(allWords));
+      renderAdminTable();
+    });
+
     opsTd.appendChild(editBtn); opsTd.appendChild(delBtn);
-    tr.appendChild(azTd); tr.appendChild(engTd); tr.appendChild(opsTd); adminTable.appendChild(tr);
+    tr.appendChild(azTd); tr.appendChild(engTd); tr.appendChild(opsTd);
+    adminTable.appendChild(tr);
   });
 }
+
 
 adminBackBtn2.addEventListener('click',()=>{ showPage('roleSelection'); });
 adminAddWordBtn.addEventListener('click',()=>{
@@ -575,5 +590,6 @@ updateStepper('roleSelection');
 </body>
 
 </html>
+
 
 
