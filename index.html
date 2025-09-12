@@ -156,6 +156,15 @@ input[type=text], input[type=password], select{padding:12px 14px; border-radius:
         <button id="setupBackBtn" class="btn ghost">Başa qayıt</button>
       </div>
     </div>
+<div class="formRow">
+  <label for="categorySelect">Söz kateqoriyası:</label>
+  <select id="categorySelect">
+    <option value="positive">Pozitive sözlər</option>
+    <option value="negative">Negative sözlər</option>
+    <option value="all">Hər ikisi qarışıq</option>
+  </select>
+</div>
+
 
     <!-- Quiz area -->
     <div id="quizArea" class="page">
@@ -205,7 +214,7 @@ input[type=text], input[type=password], select{padding:12px 14px; border-radius:
 <script>
 /* ============= JS logic (retained and adapted) ============= */
 // Başlanğıc sözlər
-let words = [
+let positiveWords = [
   {Eng:["Able","Capable","Skillful"], Az:["Bacarıqlı"]},
   {Eng:["Ability","Capability"], Az:["Bacarıq"]},
   {Eng:["Sociable"], Az:["İstiqanlı"]},
@@ -265,7 +274,10 @@ let words = [
   {Eng:["To claim","To need","To demand","To require"], Az:["Tələb etmək"]},
   {Eng:["To rely on"], Az:["Etibar etmək"]},
   {Eng:["Devoted","Faithful"], Az:["Sədaqətli"]},
-  {Eng:["Reliable"], Az:["Etibarlı"]},
+  {Eng:["Reliable"], Az:["Etibarlı"]}
+];
+
+let negativeWords = [
   {Eng:["Unable"], Az:["Bacarıqsız"]},
   {Eng:["Unsociable"], Az:["Ünsiyyətsiz","Qapalı"]},
   {Eng:["Naughty"], Az:["Şıltaq"]},
@@ -326,7 +338,9 @@ let words = [
   {Eng:["Accuse"], Az:["İttiham etmək"]},
   {Eng:["Cruel","Violent","Fierce","Savage"], Az:["Qəddar","Zalımanə"]},
   {Eng:["Selfish"], Az:["Xudbin","Eqoist"]}
+
 ];
+
 // localStorage yükleme
 if(localStorage.getItem('customWords')) words = words.concat(JSON.parse(localStorage.getItem('customWords')));
 if(localStorage.getItem('quizState')){
@@ -429,9 +443,20 @@ teacherBackBtn.addEventListener('click',()=>{ showPage('roleSelection'); });
 
 // Quiz Setup
 startBtn.addEventListener('click',()=>{
+  const category = document.getElementById('categorySelect').value;
+
+  if(category === "positive"){
+    words = positiveWords;
+  } else if(category === "negative"){
+    words = negativeWords;
+  } else {
+    words = positiveWords.concat(negativeWords);
+  }
+
   quiz = [...words].sort(()=>Math.random()-0.5);
   currentIndex=0; score=0; wrong=0; passed=[]; timer=0;
   quizMode = speedSelect.value;
+
   showPage('quizArea');
   interval = setInterval(()=>{ timer++; updateStatus(); },1000);
   showQuestion();
@@ -550,4 +575,5 @@ updateStepper('roleSelection');
 </body>
 
 </html>
+
 
